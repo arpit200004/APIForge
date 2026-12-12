@@ -1,0 +1,1 @@
+{"name":"apiforge-frontend","version":"1.0.0","private":true,"type":"module","engines":{"node":">=20.19.0"},"scripts":{"dev":"vite --host localhost","build":"vite build","preview":"vite preview --host localhost"},"dependencies":{"react":"^19.1.0","react-dom":"^19.1.0"},"devDependencies":{"vite":"^7.0.0","@vitejs/plugin-react":"^5.0.0"}}

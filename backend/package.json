@@ -1,0 +1,6 @@
+{
+  "name": "apiforge-backend", "version": "1.0.0", "private": true,
+  "main": "src/app.js", "engines": {"node": ">=20.19.0"},
+  "scripts": {"start":"node src/app.js","dev":"node --watch src/app.js","test":"node --test"},
+  "dependencies": {"express":"^5.1.0","mongoose":"^9.13.4","dotenv":"^17.2.0"}
+}
