@@ -12,7 +12,7 @@
 | Frontend `npm audit` | 0 known dependency vulnerabilities reported | Passed |
 | Frontend `npm run build` | Successful (Vite 7.3.8) | Passed |
 
-The backend automated tests use test doubles rather than a live database connection.
+The backend automated tests use test doubles rather than a live database connection. Live database operations were verified separately through manual functional testing.
 
 ### Automated Test Coverage
 
@@ -27,8 +27,9 @@ The backend automated tests use test doubles rather than a live database connect
 - Path traversal protection
 - Empty responses for HTTP 204, 205 and 304
 - Successful POST request handling
+- Incorrect HTTP method rejection
 
-All 20 automated tests passed successfully.
+All 20 automated tests passed successfully with zero failures and zero skipped tests.
 
 ## 2. Manual Functional Testing
 
@@ -50,10 +51,39 @@ All 20 automated tests passed successfully.
 | Create temporary Test API | HTTP 200 responses recorded | Passed |
 | Delete temporary endpoint | Endpoint removed successfully; count decreased from 3 to 2 | Passed |
 | Invalid JSON validation | Displayed "Response must be valid JSON" and prevented endpoint creation | Passed |
-| Access deleted endpoint URL | Requires verification of HTTP 404 response | Pending |
-| Database persistence after server restart | Requires verification after restarting both servers | Pending |
+| Backend restart | Server restarted and connected to MongoDB successfully | Passed |
+| Frontend restart | React application restarted successfully | Passed |
+| Database persistence | Both existing endpoints and statistics for all five previous requests retained after restarting | Passed |
+| Port conflict resolution | Backend and frontend configuration corrected; application connectivity restored | Passed |
+| Access deleted endpoint URL | HTTP 404 verification after deletion | Pending |
 
-## 3. Security Verification
+## 3. Debugging and Issue Resolution
+
+### MongoDB Connection Issue
+
+Initially, the backend could not connect to MongoDB Atlas because of network access restrictions.
+
+**Resolution:**
+- Updated the MongoDB Atlas IP Access List.
+- Verified the database connection configuration.
+- Restarted the backend and confirmed successful connectivity.
+
+### Local Port Conflict
+
+During server restart, the backend encountered an EADDRINUSE error because port 5000 was already occupied.
+
+The frontend subsequently displayed an HTTP 403 error and reported that the backend was offline.
+
+**Resolution:**
+- Identified the conflicting processes.
+- Stopped the previous Node.js server.
+- Reconfigured the local backend to use port 5001.
+- Updated the frontend proxy configuration.
+- Restarted both development servers.
+
+The application recovered successfully, and previously stored endpoints and request statistics were retained.
+
+## 4. Security Verification
 
 - Backend dependency audit reported zero known vulnerabilities.
 - Frontend dependency audit reported zero known vulnerabilities.
@@ -64,10 +94,12 @@ All 20 automated tests passed successfully.
 - Invalid JSON responses are rejected.
 - Path traversal inputs are covered by automated tests.
 - Response size and delay limits are enforced.
+- Database configuration is maintained separately from the source code.
+- Git staging was checked before publishing the repository.
 
 Dependency audit results do not guarantee that the application is free from all security vulnerabilities.
 
-## 4. AI-Assisted Testing
+## 5. AI-Assisted Testing
 
 CodeZero was used to review the project and extend the automated backend test suite from 10 to 20 tests.
 
@@ -80,9 +112,13 @@ The additional tests covered:
 - Request logging
 - Incorrect HTTP method rejection
 
+CodeZero's suggestions were reviewed before acceptance. Incorrect findings were identified and unnecessary changes to working application functionality were avoided.
+
 The complete test suite was independently executed using `npm test`, confirming that all 20 tests passed with zero failures.
 
-## 5. Application Screenshots
+Further details about AI-assisted development are available in [CODEZERO.md](CODEZERO.md).
+
+## 6. Application Screenshots
 
 ### API Tester
 
@@ -92,21 +128,44 @@ The complete test suite was independently executed using `npm test`, confirming 
 
 ![Request History](screenshots/request-history.png)
 
-## 6. Known Limitations
+## 7. Known Limitations
 
 - APIForge is designed as a local, single-user developer workspace.
 - User authentication and role-based access control are not implemented.
 - Mock responses are predefined rather than dynamically generated.
 - Mock endpoint paths use exact matching.
 - Request logs are retained for seven days.
+- Automated backend tests use test doubles instead of a live MongoDB database.
 - Additional authentication, rate limiting and security measures would be required before public production deployment.
 
-## 7. Conclusion
+## 8. Final Verification Summary
+
+| Category | Result |
+| --- | --- |
+| MERN stack integration | Successful |
+| Automated backend tests | 20/20 passed |
+| Backend dependency audit | 0 reported vulnerabilities |
+| Frontend dependency audit | 0 reported vulnerabilities |
+| Production frontend build | Successful |
+| Endpoint creation | Passed |
+| Endpoint editing | Passed |
+| Endpoint deletion | Passed |
+| Invalid JSON validation | Passed |
+| Custom HTTP responses | Passed |
+| Configurable response delays | Passed |
+| Request logging and analytics | Passed |
+| Database persistence after restart | Passed |
+| Local connectivity and port configuration | Verified |
+| Deleted endpoint URL verification | Pending |
+
+## 9. Conclusion
 
 APIForge successfully demonstrates full-stack application development using MongoDB, Express.js, React.js and Node.js.
 
-The core workflows, including endpoint creation, editing, deletion, API execution, error simulation, response delays, JSON validation and request analytics, have been manually tested successfully.
+The core workflows, including endpoint creation, editing, deletion, API execution, error simulation, configurable response delays, JSON validation, request analytics and database persistence, have been manually tested successfully.
 
 All 20 automated backend tests passed, both dependency audits reported zero known vulnerabilities, and the frontend production build completed successfully.
 
-The remaining verification tasks are documented transparently in this report.
+The application also demonstrated successful recovery from database connectivity and local port configuration issues without losing previously stored data.
+
+The implemented core functionality is operational and suitable for demonstration as a local developer workspace. The remaining deleted endpoint URL verification is documented transparently.
